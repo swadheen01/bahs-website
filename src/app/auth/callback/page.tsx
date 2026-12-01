@@ -18,6 +18,7 @@ export default function AuthCallbackPage() {
   // Form state for first-time onboarding
   const [selectedRole, setSelectedRole] = useState<"teacher" | "student">("student");
   const [selectedClass, setSelectedClass] = useState("class-10");
+  const [indexNumber, setIndexNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const processedRef = useRef(false);
   const verifiedRef = useRef(false);
@@ -259,6 +260,27 @@ export default function AuthCallbackPage() {
                   <span className="text-[11px] opacity-80">অধ্যয়নরত ছাত্র/ছাত্রী</span>
                 </button>
               </div>
+
+              {/* Index number if teacher: required to submit the form */}
+              {selectedRole === "teacher" && (
+                <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+                  <label htmlFor="indexNumber" className="block text-xs font-bold text-gray-700 mb-1.5">
+                    শিক্ষকের ইনডেক্স নম্বর *
+                  </label>
+                  <input
+                    id="indexNumber"
+                    type="text"
+                    value={indexNumber}
+                    onChange={(e) => setIndexNumber(e.target.value)}
+                    placeholder="আপনার ইনডেক্স নম্বর লিখুন"
+                    required
+                    pattern=".*\S.*"
+                    maxLength={50}
+                    autoComplete="off"
+                    className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              )}
 
               {/* Class selection if student */}
               {selectedRole === "student" && (

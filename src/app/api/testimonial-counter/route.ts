@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin as supabase } from "@/lib/supabaseServer";
+import { requireRole } from "@/lib/serverAuth";
 import { readFile, writeFile } from "fs/promises";
 import path from "path";
 
@@ -26,6 +27,9 @@ async function saveLocalCount(count: number) {
 }
 
 export async function GET() {
+  // Testimonials are generated only by admins and teachers.
+  const denied = await requireRole("admin", "teacher");
+  if (denied) return denied;
   try {
     const { data, error } = await supabase
       .from("notices")
@@ -54,6 +58,8 @@ export async function GET() {
 }
 
 export async function POST() {
+  const denied = await requireRole("admin", "teacher");
+  if (denied) return denied;
   try {
     let current = 1;
     const todayISO = new Date().toISOString().split("T")[0];

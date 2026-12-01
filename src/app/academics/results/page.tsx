@@ -23,6 +23,7 @@ import {
   FaCertificate,
 } from "react-icons/fa";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
 
 const SUBJECT_MAP: Record<string, string> = {
   "101": "বাংলা (Bangla)",
@@ -56,6 +57,9 @@ const SUBJECT_MAP: Record<string, string> = {
 
 export default function ResultsPage() {
   const { t, language } = useLanguage();
+  const { user } = useAuth();
+  // Testimonial generator: admins and teachers only.
+  const isStaff = user?.role === "admin" || user?.role === "teacher";
 
   const [activeTab, setActiveTab] = useState<"internal" | "board">("board");
 
@@ -383,13 +387,15 @@ export default function ResultsPage() {
             <span>{t("অভ্যন্তরীণ ফলাফল (৬ষ্ঠ-১০ম শ্রেণি)", "School Internal Results (Grades 6-10)")}</span>
           </button>
 
-          <Link
-            href="/academics/testimonial"
-            className="flex-1 py-3 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-300 shadow-sm"
-          >
-            <FaCertificate className="text-amber-600" />
-            <span>{t("প্রশংসাপত্র ডাউনলোড (Testimonial)", "Testimonial Download")}</span>
-          </Link>
+          {isStaff && (
+            <Link
+              href="/academics/testimonial"
+              className="flex-1 py-3 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-300 shadow-sm"
+            >
+              <FaCertificate className="text-amber-600" />
+              <span>{t("প্রশংসাপত্র ডাউনলোড (Testimonial)", "Testimonial Download")}</span>
+            </Link>
+          )}
         </div>
 
         {/* TAB 1: BOARD RESULTS (JSC & SSC) */}
@@ -621,13 +627,15 @@ export default function ResultsPage() {
                     </button>
 
                     <div className="flex items-center gap-2">
-                      <Link
-                        href={`/academics/testimonial?name=${encodeURIComponent(boardResultData.name || "")}&roll=${encodeURIComponent(boardResultData.roll_no || boardRoll)}&reg=${encodeURIComponent(boardResultData.regno || boardReg || "")}&year=${encodeURIComponent(boardYear || "")}&gpa=${encodeURIComponent(boardResultData.gpa || "")}&group=${encodeURIComponent(boardResultData.stud_group || "")}&father=${encodeURIComponent(boardResultData.fname || "")}&mother=${encodeURIComponent(boardResultData.mname || "")}&session=${encodeURIComponent(boardResultData.session || "")}`}
-                        className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2 cursor-pointer"
-                      >
-                        <FaCertificate size={14} />
-                        <span>{t("প্রশংসাপত্র তৈরি করুন", "Generate Testimonial")}</span>
-                      </Link>
+                      {isStaff && (
+                        <Link
+                          href={`/academics/testimonial?name=${encodeURIComponent(boardResultData.name || "")}&roll=${encodeURIComponent(boardResultData.roll_no || boardRoll)}&reg=${encodeURIComponent(boardResultData.regno || boardReg || "")}&year=${encodeURIComponent(boardYear || "")}&gpa=${encodeURIComponent(boardResultData.gpa || "")}&group=${encodeURIComponent(boardResultData.stud_group || "")}&father=${encodeURIComponent(boardResultData.fname || "")}&mother=${encodeURIComponent(boardResultData.mname || "")}&session=${encodeURIComponent(boardResultData.session || "")}`}
+                          className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2 cursor-pointer"
+                        >
+                          <FaCertificate size={14} />
+                          <span>{t("প্রশংসাপত্র তৈরি করুন", "Generate Testimonial")}</span>
+                        </Link>
+                      )}
 
                       <button
                         type="button"
@@ -1225,13 +1233,15 @@ export default function ResultsPage() {
                     </button>
 
                     <div className="flex items-center gap-2">
-                      <Link
-                        href={`/academics/testimonial?name=${encodeURIComponent(resultData.studentNameEn || resultData.studentName || resultData.name || "")}&roll=${encodeURIComponent(resultData.roll || rollInput)}&class=${encodeURIComponent(resultData.class || selectedClass)}&year=${encodeURIComponent(resultData.year || selectedYear)}&gpa=${encodeURIComponent(resultData.gpa || "")}&group=${encodeURIComponent(resultData.group || "")}&father=${encodeURIComponent(resultData.fatherName || "")}&mother=${encodeURIComponent(resultData.motherName || "")}`}
-                        className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2 cursor-pointer"
-                      >
-                        <FaCertificate size={14} />
-                        <span>{t("প্রশংসাপত্র তৈরি করুন", "Generate Testimonial")}</span>
-                      </Link>
+                      {isStaff && (
+                        <Link
+                          href={`/academics/testimonial?name=${encodeURIComponent(resultData.studentNameEn || resultData.studentName || resultData.name || "")}&roll=${encodeURIComponent(resultData.roll || rollInput)}&class=${encodeURIComponent(resultData.class || selectedClass)}&year=${encodeURIComponent(resultData.year || selectedYear)}&gpa=${encodeURIComponent(resultData.gpa || "")}&group=${encodeURIComponent(resultData.group || "")}&father=${encodeURIComponent(resultData.fatherName || "")}&mother=${encodeURIComponent(resultData.motherName || "")}`}
+                          className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2 cursor-pointer"
+                        >
+                          <FaCertificate size={14} />
+                          <span>{t("প্রশংসাপত্র তৈরি করুন", "Generate Testimonial")}</span>
+                        </Link>
+                      )}
 
                       <button
                         type="button"

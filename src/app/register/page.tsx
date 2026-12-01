@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export default function RegisterPage() {
-  const [form, setForm] = useState({ name: "", username: "", password: "", role: "student", class: "" });
+  const [form, setForm] = useState({ name: "", username: "", password: "", role: "student", class: "", indexNumber: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -190,6 +190,27 @@ export default function RegisterPage() {
                 <option value="teacher">{t("শিক্ষক", "Teacher")}</option>
               </select>
             </div>
+
+            {/* Index number (if teacher): required to submit the form */}
+            {form.role === "teacher" && (
+              <div>
+                <label htmlFor="indexNumber" className="block text-sm font-medium text-gray-700 mb-1">
+                  {t("শিক্ষকের ইনডেক্স নম্বর *", "Teacher Index Number *")}
+                </label>
+                <input
+                  id="indexNumber"
+                  type="text"
+                  value={form.indexNumber}
+                  onChange={(e) => setForm({ ...form, indexNumber: e.target.value })}
+                  placeholder={t("আপনার ইনডেক্স নম্বর লিখুন", "Enter your index number")}
+                  required
+                  pattern=".*\S.*"
+                  maxLength={50}
+                  autoComplete="off"
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#051939]"
+                />
+              </div>
+            )}
 
             {/* Class (if student) */}
             {form.role === "student" && (

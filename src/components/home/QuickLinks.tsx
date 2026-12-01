@@ -11,9 +11,13 @@ import {
   FaPhoneAlt,
 } from "react-icons/fa";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
 
 export default function QuickLinks() {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  // Testimonial generator: admins and teachers only.
+  const isStaff = user?.role === "admin" || user?.role === "teacher";
 
   const links = [
     { label: t("নোটিশ", "Notices"), href: "/notices", icon: FaBell, color: "from-red-600 to-rose-700" },
@@ -22,14 +26,16 @@ export default function QuickLinks() {
     { label: t("ক্যালেন্ডার", "Calendar"), href: "/academics/calendar", icon: FaCalendarAlt, color: "from-[#965D03] to-amber-700" },
     { label: t("ছুটির তালিকা", "Holidays"), href: "/academics/holidays", icon: FaUmbrellaBeach, color: "from-[#691475] to-purple-800" },
     { label: t("গ্যালারী", "Gallery"), href: "/gallery/photos", icon: FaImages, color: "from-[#1877F2] to-blue-600" },
-    { label: t("ডাউনলোড", "Download"), href: "/academics/testimonial", icon: FaDownload, color: "from-[#2d7d46] to-green-700" },
+    ...(isStaff
+      ? [{ label: t("ডাউনলোড", "Download"), href: "/academics/testimonial", icon: FaDownload, color: "from-[#2d7d46] to-green-700" }]
+      : []),
     { label: t("যোগাযোগ", "Contact"), href: "/contact", icon: FaPhoneAlt, color: "from-gray-700 to-gray-900" },
   ];
 
   return (
     <section className="py-8 bg-gradient-to-r from-gray-50 via-white to-gray-50 border-y border-gray-200">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-8 gap-3">
+        <div className={`grid grid-cols-4 sm:grid-cols-4 ${links.length === 8 ? "md:grid-cols-8" : "md:grid-cols-7"} gap-3`}>
           {links.map((link) => {
             const Icon = link.icon;
             return (

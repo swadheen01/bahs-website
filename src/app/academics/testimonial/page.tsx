@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import TestimonialClient from "./TestimonialClient";
+import TestimonialGuard from "./TestimonialGuard";
 
 export const metadata: Metadata = {
   title: "প্রশংসাপত্র ডাউনলোড (Testimonial) | বানিয়াচং আদর্শ উচ্চ বিদ্যালয়",
@@ -25,7 +26,9 @@ export default function TestimonialPage() {
         </div>
       }
     >
-      <TestimonialClient />
+      <TestimonialGuard>
+        <TestimonialClient />
+      </TestimonialGuard>
     </Suspense>
     </>
   );
