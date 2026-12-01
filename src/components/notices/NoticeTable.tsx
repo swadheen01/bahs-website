@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FaFilePdf, FaDownload, FaEye, FaTimes, FaSearch, FaFileAlt, FaBell, FaExpand, FaCompress } from "react-icons/fa";
 import { safeDownloadFile } from "@/lib/downloadFile";
 import { useLanguage } from "@/lib/LanguageContext";
+import PdfViewer from "./PdfViewer";
 
 interface Notice {
   id: number;
@@ -121,8 +122,7 @@ export default function NoticeTable({ notices: initialNotices }: NoticeTableProp
     if (!url) return false;
     return (
       url.startsWith("data:image/") ||
-      /\.(jpg|jpeg|png|webp|gif)($|\?)/i.test(url) ||
-      url.includes("/uploads/")
+      /\.(jpg|jpeg|png|webp|gif)($|\?)/i.test(url)
     );
   };
 
@@ -391,11 +391,7 @@ export default function NoticeTable({ notices: initialNotices }: NoticeTableProp
                           </button>
                         </div>
                       </div>
-                      <iframe
-                        src={`${pdfBlobUrl}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
-                        className="flex-1 w-full border-0"
-                        title={previewNotice.title}
-                      />
+                      <PdfViewer url={pdfBlobUrl} className="flex-1 min-h-0" />
                     </div>
                   )}
 
@@ -409,12 +405,7 @@ export default function NoticeTable({ notices: initialNotices }: NoticeTableProp
                       {t("পিডিএফ লোড হচ্ছে...", "Loading PDF...")}
                     </div>
                   ) : pdfBlobUrl ? (
-                    <iframe
-                      src={`${pdfBlobUrl}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
-                      className="flex-1 w-full border-0"
-                      style={{ minHeight: "65vh" }}
-                      title={previewNotice.title}
-                    />
+                    <PdfViewer url={pdfBlobUrl} className="h-[65vh] shrink" />
                   ) : (
                     /* Fallback if blob creation failed */
                     <div className="flex-1 flex flex-col items-center justify-center py-12 px-6 text-center">

@@ -98,8 +98,10 @@ export const noticesDB = {
     const updateData: any = {};
     if (data.title !== undefined) updateData.title = data.title;
     if (data.type !== undefined) updateData.type = data.type;
-    // `/api/notices/<id>/file` is only a display alias for an inline attachment: keep the stored file.
-    if (data.fileUrl !== undefined && data.fileUrl !== `/api/notices/${id}/file`) updateData.file_url = data.fileUrl;
+    // `/api/notices/<id>/file` (with or without `?f=...`) is only a display alias for an inline
+    // attachment: keep the stored file, otherwise editing a notice would erase it.
+    const isFileAlias = data.fileUrl?.split("?")[0] === `/api/notices/${id}/file`;
+    if (data.fileUrl !== undefined && !isFileAlias) updateData.file_url = data.fileUrl;
     if (data.isNew !== undefined) updateData.is_new = data.isNew;
     if (Object.keys(updateData).length === 0) return;
     const { error } = await supabase.from('notices').update(updateData).eq('id', id);

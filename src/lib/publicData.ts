@@ -79,9 +79,23 @@ export async function getSliders(): Promise<Slide[]> {
 }
 
 // ─── Notices ──────────────────────────────────────────────────────────────
-/** URL that serves a notice attachment which is stored inline (base64) in the database. */
-export function noticeFileUrl(id: number) {
-  return `/api/notices/${id}/file`;
+const INLINE_FILE_EXTENSIONS: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
+/**
+ * URL that serves a notice attachment which is stored inline (base64) in the database.
+ * `?f=notice.pdf` only tells the browser code the file type, so it can preview the file.
+ */
+export function noticeFileUrl(id: number, dataUrl: string) {
+  const mimeType = dataUrl.slice(5, 100).split(/[;,]/)[0].toLowerCase();
+  const ext = INLINE_FILE_EXTENSIONS[mimeType];
+  return `/api/notices/${id}/file${ext ? `?f=notice.${ext}` : ""}`;
 }
 
 /**
@@ -93,7 +107,7 @@ export async function getNotices(): Promise<Notice[]> {
     const notices = await noticesDB.getAll();
     return notices.map((n) => ({
       ...n,
-      fileUrl: n.fileUrl && n.fileUrl.startsWith("data:") ? noticeFileUrl(n.id) : n.fileUrl,
+      fileUrl: n.fileUrl && n.fileUrl.startsWith("data:") ? noticeFileUrl(n.id, n.fileUrl) : n.fileUrl,
     }));
   } catch (e) {
     console.error("notices fetch error, using snapshot:", e);
